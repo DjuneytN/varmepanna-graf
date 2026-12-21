@@ -6,38 +6,98 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Plejd spotpris SE4</title>
 <style>
-:root{font-family:system-ui,sans-serif;color-scheme:light dark}
+:root{
+  font-family:system-ui,sans-serif;
+  color-scheme:light dark;
+}
 body{max-width:1050px;margin:24px auto;padding:0 14px}
 h1{font-size:1.6rem}
 section{border:1px solid #9996;border-radius:14px;padding:18px}
-svg{width:100%;height:auto}
-select{padding:8px;border-radius:8px}
-.legend{display:flex;flex-wrap:wrap;gap:15px;margin:12px 0}
-.legend i{display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:2px}
+svg{width:100%;height:auto;display:block}
+select,input,button{padding:8px;border-radius:8px}
+button{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:15px;margin:14px 0}
+.legend i{display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px}
 .muted{opacity:.8;font-size:.9rem}
 #tip{font-weight:600;min-height:1.5em}
-button{padding:8px;border-radius:8px}
+.status-heading{font-weight:700;margin:18px 0 8px}
+.status-grid{
+ display:grid;
+ grid-template-columns:repeat(4,minmax(0,1fr));
+ gap:7px;
+ margin-top:8px;
+}
+.status-card{
+ border-radius:9px;
+ padding:10px 7px;
+ text-align:center;
+ color:white;
+ min-height:64px;
+ display:flex;
+ flex-direction:column;
+ justify-content:center;
+}
+.status-card strong{font-size:1.05rem}
+.status-card span{font-size:.76rem;font-weight:600}
+.status-card small{font-size:.7rem;opacity:.9;margin-top:3px}
+.status-on{background:#168653}
+.status-off{background:#c33f50}
+.status-unknown{
+ background:#777;
+ opacity:.7;
+}
+.status-time{
+ font-size:.8rem;
+ font-weight:600;
+ margin-bottom:3px;
+}
+@media(max-width:600px){
+ body{margin:12px auto}
+ section{padding:12px}
+ .status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 :focus-visible{outline:3px solid #d98324}
 </style>
 </head>
 <body>
+
 <h1>Värmepanna · Spotpris SE4</h1>
 <p>24 dyraste kvartarna = planerat sparläge (Plejd PÅ, framledning −10 °C).</p>
+
 <section>
 <label for="date">Datum: </label>
 <input id="date" type="date">
 <button id="load">Visa</button>
+
 <p id="info" aria-live="polite"></p>
-<svg id="chart" viewBox="0 0 1000 390" role="img" aria-label="Kvartspriser, planerat sparläge och observerad relästatus"></svg>
+
+<h3>Spotpris och planerat driftläge</h3>
+<svg id="chart" viewBox="0 0 1000 350"
+ role="img" aria-label="Kvartspriser och planerat sparläge"></svg>
+
 <div class="legend">
 <span><i style="background:#4e88b6"></i>Normaldrift planerad</span>
 <span><i style="background:#e69a35"></i>Sparläge planerat</span>
-<span><i style="background:#239b6b"></i>Observerat PÅ</span>
-<span><i style="background:#bf3f58"></i>Observerat AV</span>
 </div>
+
+<div class="status-heading">FAKTISK PLEJD-STATUS</div>
+<p class="muted">
+Grönt = relä PÅ, sparläge.
+Rött = relä AV, normaldrift.
+Grått = ingen avläsning.
+</p>
+
+<div id="status-grid" class="status-grid"></div>
+
 <p id="tip" aria-live="polite"></p>
-<p class="muted">Statusraden visar reläets faktiska avläsningar. Grönt = PÅ (sparläge), rött = AV (normaldrift). Tom ruta = ingen avläsning. Status mellan avläsningar är okänd. Uppdateras när GitHub-workflowet körs.</p>
+
+<p class="muted">
+Observerad status visar vad Plejd faktiskt rapporterade vid avläsningen.
+Vi antar inte att samma status gäller mellan två avläsningar.
+Uppdateras när GitHub-workflowet körs.
+</p>
 </section>
+
 <script>
 (()=>{
 const $=id=>document.getElementById(id);
@@ -51,8 +111,15 @@ function add(tag,attrs,text){
  return e;
 }
 
+function time(value){
+ return new Date(value).toLocaleTimeString('sv-SE',{
+  hour:'2-digit',minute:'2-digit'
+ });
+}
+
 async function load(date){
  $('chart').replaceChildren();
+ $('status-grid').replaceChildren();
  $('tip').textContent='';
  $('info').textContent='Laddar…';
 
@@ -69,23 +136,30 @@ async function load(date){
 
   let max=Math.max(0.1,...q.map(x=>x.price));
   let min=Math.min(0,...q.map(x=>x.price));
-  let lo=50,hi=260,left=65,right=975;
+  let lo=50,hi=275,left=65,right=975;
   let zero=hi-(0-min)/(max-min)*(hi-lo);
   let step=(right-left)/q.length;
 
-  // Prisdiagrammets axlar
+  // Prisdiagram
   for(let k=0;k<=4;k++){
    let v=min+(max-min)*k/4;
    let y=hi-(v-min)/(max-min)*(hi-lo);
-   add('line',{x1:left,y1:y,x2:right,y2:y,
-    stroke:'currentColor','stroke-opacity':'.15'});
-   add('text',{x:left-8,y:y+4,'text-anchor':'end',
-    fill:'currentColor','font-size':13},v.toFixed(1));
+
+   add('line',{
+    x1:left,y1:y,x2:right,y2:y,
+    stroke:'currentColor','stroke-opacity':'.15'
+   });
+
+   add('text',{
+    x:left-8,y:y+4,'text-anchor':'end',
+    fill:'currentColor','font-size':13
+   },v.toFixed(1));
   }
 
-  add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
+  add('text',{
+   x:5,y:20,fill:'currentColor','font-size':13
+  },'kr/kWh');
 
-  // Prisstaplar
   q.forEach((p,i)=>{
    let x=left+i*step;
    let y=hi-(p.price-min)/(max-min)*(hi-lo);
@@ -95,74 +169,78 @@ async function load(date){
     y:Math.min(y,zero),
     width:Math.max(2,step-2),
     height:Math.max(1,Math.abs(zero-y)),
-    fill:p.planned?'#e69a35':'#4e88b6'
+    fill:p.planned?'#e69a35':'#4e88b6',
+    rx:1
    });
 
    rect.addEventListener('click',()=>{
     $('tip').textContent=
-     new Date(p.start).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'})+
-     ' · '+p.price.toFixed(4)+' kr/kWh · '+
+     time(p.start)+' · '+p.price.toFixed(4)+
+     ' kr/kWh · '+
      (p.planned?'Planerat sparläge':'Planerad normaldrift');
    });
 
    if(i%16===0){
-    add('text',{x:x+step/2,y:292,'text-anchor':'middle',
-     fill:'currentColor','font-size':13},
-     new Date(p.start).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit'}));
+    add('text',{
+     x,y:308,'text-anchor':'middle',
+     fill:'currentColor','font-size':13
+    },time(p.start));
    }
-  });
-
-  // Separat statusrad
-  add('line',{x1:left,y1:325,x2:right,y2:325,
-   stroke:'currentColor','stroke-opacity':'.3'});
-
-  add('text',{x:5,y:349,fill:'currentColor','font-size':13},
-   'Relästatus');
-
-  // Bakgrundsrutor för alla kvartar
-  q.forEach((p,i)=>{
-   let x=left+i*step;
-   add('rect',{
-    x:x+1,y:333,width:Math.max(2,step-2),height:25,
-    rx:3,fill:'currentColor','fill-opacity':'.07'
-   });
   });
 
   // Faktiska statusavläsningar
-  (d.observations||[]).forEach(o=>{
+  let observations=d.observations||[];
+
+  // Sortera observationerna i tidsordning
+  observations=[...observations].sort(
+   (a,b)=>new Date(a.at)-new Date(b.at)
+  );
+
+  observations.forEach(o=>{
    let t=new Date(o.at).getTime();
+
    let i=q.findIndex(p=>
-    t>=new Date(p.start).getTime() &&
+    t>=new Date(p.start).getTime()&&
     t<new Date(p.end).getTime()
    );
 
+   let card=document.createElement('button');
+   card.type='button';
+   card.className='status-card '+
+    (o.on?'status-on':'status-off');
+
+   card.innerHTML=
+    '<strong>'+(o.on?'PÅ':'AV')+'</strong>'+
+    '<span>'+(o.on?'SPARLÄGE':'NORMALDRIFT')+'</span>'+
+    '<small>'+time(o.at)+'</small>';
+
+   card.addEventListener('click',()=>{
+    $('tip').textContent=
+     'Faktisk avläsning '+time(o.at)+
+     ': '+(o.on?'PÅ – SPARLÄGE':'AV – NORMALDRIFT');
+   });
+
    if(i>=0){
-    let x=left+(i+.5)*step;
-    let color=o.on?'#239b6b':'#bf3f58';
-
-    let mark=add('rect',{
-     x:x-Math.max(4,step*.38),
-     y:335,
-     width:Math.max(8,step*.76),
-     height:21,
-     rx:3,
-     fill:color,
-     stroke:color,
-     'stroke-width':1
-    });
-
-    mark.style.cursor='pointer';
-    mark.addEventListener('click',()=>{
-     $('tip').textContent=
-      'Avläst '+new Date(o.at).toLocaleTimeString('sv-SE')+
-      ': '+(o.on?'PÅ (sparläge)':'AV (normaldrift)');
-    });
+    let label=document.createElement('div');
+    label.className='status-time';
+    label.textContent=time(q[i].start);
+    $('status-grid').append(label);
+    $('status-grid').append(card);
+   }else{
+    $('status-grid').append(card);
    }
   });
 
+  if(!observations.length){
+   let empty=document.createElement('div');
+   empty.className='status-card status-unknown';
+   empty.innerHTML='<strong>INGEN DATA</strong><span>Ingen statusavläsning</span>';
+   $('status-grid').append(empty);
+  }
+
   $('info').textContent=
    d.date+' · '+q.length+' kvartar · '+
-   (d.observations||[]).length+' statusavläsningar · uppdaterad '+
+   observations.length+' faktiska statusavläsningar · uppdaterad '+
    new Date(d.updated).toLocaleTimeString('sv-SE');
 
  }catch(e){
@@ -170,17 +248,20 @@ async function load(date){
  }
 }
 
-$('load').addEventListener('click',()=>load($('date').value));
+$('load').addEventListener('click',()=>{
+ load($('date').value);
+});
 
 fetch('latest.json',{cache:'no-store'})
- .then(r=>r.json())
- .then(d=>{
-  $('date').value=d.date;
-  load(d.date);
- })
- .catch(()=>{
-  $('info').textContent='Ingen publicerad data ännu.';
- });
+.then(r=>r.json())
+.then(d=>{
+ $('date').value=d.date;
+ load(d.date);
+})
+.catch(()=>{
+ $('info').textContent='Ingen publicerad data ännu.';
+});
+
 })();
 </script>
 </body>
