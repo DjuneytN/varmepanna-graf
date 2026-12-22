@@ -19,7 +19,10 @@ button{cursor:pointer}
 .legend{display:flex;flex-wrap:wrap;gap:15px;margin:14px 0}
 .legend i{display:inline-block;width:13px;height:13px;margin-right:5px;border-radius:3px}
 .muted{opacity:.8;font-size:.9rem}
-#tip{font-weight:600;min-height:1.5em}
+.chart-wrap{position:relative}
+#chart-tip{position:absolute;z-index:2;display:none;pointer-events:none;background:#202938;color:white;border:1px solid #8191a8;border-radius:8px;padding:9px 12px;font-size:.85rem;line-height:1.5;box-shadow:0 4px 14px #0005;max-width:190px}
+#chart-tip.visible{display:block}
+#status-tip{font-weight:600;min-height:1.5em}
 .status-heading{font-weight:700;margin:18px 0 8px}
 .status-grid{
  display:grid;
@@ -72,8 +75,11 @@ button{cursor:pointer}
 <p id="info" aria-live="polite"></p>
 
 <h3>Spotpris och planerat driftläge</h3>
+<div id="chart-wrap" class="chart-wrap">
 <svg id="chart" viewBox="0 0 1000 350"
  role="img" aria-label="Kvartspriser och planerat sparläge"></svg>
+<div id="chart-tip" role="status" aria-live="polite"></div>
+</div>
 
 <div class="legend">
 <span><i style="background:#4e88b6"></i>Normaldrift planerad</span>
@@ -89,7 +95,7 @@ Grått = ingen avläsning.
 
 <div id="status-grid" class="status-grid"></div>
 
-<p id="tip" aria-live="polite"></p>
+<p id="status-tip" aria-live="polite"></p>
 
 <p class="muted">
 Observerad status visar vad Plejd faktiskt rapporterade vid avläsningen.
@@ -120,7 +126,8 @@ function time(value){
 async function load(date){
  $('chart').replaceChildren();
  $('status-grid').replaceChildren();
- $('tip').textContent='';
+ $('status-tip').textContent='';
+$('chart-tip').classList.remove('visible');
  $('info').textContent='Laddar…';
 
  try{
@@ -173,13 +180,31 @@ async function load(date){
     rx:1
    });
 
-   rect.addEventListener('click',()=>{
-    $('tip').textContent=
-     time(p.start)+' · '+p.price.toFixed(4)+
-     ' kr/kWh · '+
-     (p.planned?'Planerat sparläge':'Planerad normaldrift');
-   });
-
+     rect.style.cursor='pointer';
+     rect.setAttribute('tabindex','0');
+     rect.setAttribute('role','button');
+     rect.setAttribute('aria-label',time(p.start)+', '+p.price.toFixed(4)+' kr/kWh');
+     function showPrice(){
+      const tip=$('chart-tip'),wrap=$('chart-wrap');
+      tip.replaceChildren();
+      const line1=document.createElement('strong');
+      line1.textContent=time(p.start)+'–'+time(p.end);
+      const line2=document.createElement('div');
+      line2.textContent='Spotpris: '+p.price.toFixed(4)+' kr/kWh';
+      const line3=document.createElement('div');
+      line3.textContent=p.planned?'Planerat sparläge':'Planerad normaldrift';
+      tip.append(line1,line2,line3);
+      tip.classList.add('visible');
+      const bounds=wrap.getBoundingClientRect();
+      const bar=rect.getBoundingClientRect();
+      const width=tip.offsetWidth,height=tip.offsetHeight;
+      const center=bar.left+bounds.left*-1+bar.width/2;
+      tip.style.left=Math.max(0,Math.min(center-width/2,bounds.width-width))+'px';
+      const above=bar.top-bounds.top-height-9;
+      tip.style.top=(above>=0?above:bar.bottom-bounds.top+9)+'px';
+     }
+     rect.addEventListener('click',showPrice);
+     rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPrice();}});
    if(i%16===0){
     add('text',{
      x,y:308,'text-anchor':'middle',
@@ -215,7 +240,7 @@ async function load(date){
     '<small>'+time(o.at)+'</small>';
 
    card.addEventListener('click',()=>{
-    $('tip').textContent=
+    $('status-tip').textContent=
      'Faktisk avläsning '+time(o.at)+
      ': '+(o.on?'PÅ – SPARLÄGE':'AV – NORMALDRIFT');
    });
