@@ -55,9 +55,9 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 .legend i{display:inline-block;width:13px;height:13px;margin-right:6px;border-radius:3px;vertical-align:-2px}
 .status-heading{font-weight:750;margin:4px 0 8px;color:var(--deep)}
 .status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.status-summary .metric{text-align:left;padding:15px;border-radius:18px}
-.status-summary .metric strong{font-size:1.05rem}
-.status-summary .metric span{font-size:.77rem}
+.status-summary .metric{text-align:center;padding:16px 10px;border-radius:19px}
+.status-summary .metric strong{font-size:clamp(1.05rem,3vw,1.45rem)}
+.status-summary .metric span{font-size:.8rem}
 .muted{color:var(--muted);font-size:.87rem;line-height:1.5}
 .empty-state{padding:18px;border:1px dashed #cfc2d4;border-radius:14px;text-align:center;color:var(--muted);background:#faf8fb}
 :focus-visible{outline:3px solid #d98324;outline-offset:3px}
@@ -66,8 +66,8 @@ svg{width:100%;height:auto;display:block;overflow:visible}
  .topbar{margin:0 -12px 16px;padding:20px 16px;border-radius:0 0 18px 18px}
  .toolbar{gap:8px}.toolbar label{width:100%}
  .summary{gap:7px}.metric{padding:11px 6px;border-radius:13px}.metric span{font-size:.72rem}
- .status-summary{gap:7px}.status-summary .metric{padding:10px 8px}
- .status-summary .metric strong{font-size:.9rem}
+ .status-summary{gap:7px}.status-summary .metric{padding:11px 6px;border-radius:13px}
+ .status-summary .metric span{font-size:.72rem}
  .panel{border-radius:17px}
 }
 @media(prefers-reduced-motion:no-preference){.panel,.metric,.primary{transition:box-shadow .18s ease,transform .18s ease}}
@@ -119,19 +119,19 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 <section class="view" id="view-actual" role="tabpanel" aria-labelledby="tab-actual" hidden>
   <div class="panel">
     <h2>Faktiskt driftläge</h2>
-    <p class="panel-intro">Samma prisdiagram som i planeringen. Ärvda lägen markeras med gul kant och visas endast för passerad tid. Nya avläsningar börjar gälla vid sin exakta tidpunkt.</p>
+    <p class="panel-intro">Samma prisdiagram som i planeringen. Ärvda lägen markeras med mörkare grön eller röd färg och visas endast för passerad tid. Nya avläsningar börjar gälla vid sin exakta tidpunkt.</p>
     <div class="status-summary">
-      <div class="metric"><strong id="actual-state">Ingen data</strong><span>Senaste rapporterade läge</span></div>
-      <div class="metric"><strong id="actual-time">–</strong><span>Senaste avläsning</span></div>
-      <div class="metric"><strong id="actual-total">0</strong><span>Faktiska avläsningar</span></div>
+      <div class="metric"><div class="symbol">●</div><strong id="actual-state">Ingen data</strong><span>Senaste rapporterade läge</span></div>
+      <div class="metric accent"><div class="symbol">◷</div><strong id="actual-time">–</strong><span>Senaste avläsning</span></div>
+      <div class="metric"><div class="symbol">✓</div><strong id="actual-total">0</strong><span>Faktiska avläsningar</span></div>
     </div>
     <div class="callout"><div class="callout-icon" id="actual-icon">?</div><div><strong id="actual-title">Väntar på status</strong><p id="actual-detail">Ingen faktisk status har rapporterats för valt datum.</p></div></div>
     <div class="chart-wrap" id="actual-chart-wrap">
       <svg id="actual-chart" viewBox="0 0 1000 350" role="img" aria-label="Kvartspriser färgade efter faktiskt rapporterat Plejd-läge"></svg>
       <div id="actual-chart-tip" class="chart-tip" role="status" aria-live="polite"></div>
     </div>
-    <div class="legend"><span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span><span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span><span><i style="background:#a99caf"></i>Ingen avläsning / framtid</span><span><i style="background:#168653;border:2px solid #f2c230"></i>Ärvt PÅ</span><span><i style="background:#c33f50;border:2px solid #f2c230"></i>Ärvt AV</span></div>
-    <p class="muted" style="margin-top:14px">Avläst PÅ är grönt och avläst AV är rött. Ärvda lägen har samma färg med gul kant. En avläsning börjar gälla vid exakt rapporterad tidpunkt och ärvs bara fram till nästa avläsning eller aktuell tid.</p>
+    <div class="legend"><span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span><span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span><span><i style="background:#a99caf"></i>Ingen avläsning / framtid</span><span><i style="background:#075b37"></i>Ärvt PÅ</span><span><i style="background:#872333"></i>Ärvt AV</span></div>
+    <p class="muted" style="margin-top:14px">Avläst PÅ är grönt och avläst AV är rött. Ärvda lägen har mörkare grön respektive röd färg. En avläsning börjar gälla vid exakt rapporterad tidpunkt och ärvs bara fram till nästa avläsning eller aktuell tid.</p>
   </div>
 </section>
 </main>
@@ -179,7 +179,7 @@ function drawActualChart(q,observations){
     const from=boundaries[j],to=boundaries[j+1];if(j>0)previous=changes[j-1];if(!previous||to<=from)continue;
     const inherited=previous._time<start || previous._time<from;
     const sx=x+1+(from-start)/(end-start)*(step-2),ex=x+1+(to-start)/(end-start)*(step-2);
-    const rect=add('rect',{x:sx,y:barTop,width:Math.max(.3,ex-sx),height:barHeight,fill:previous.on?'#168653':'#c33f50',stroke:inherited?'#f2c230':'none','stroke-width':inherited?1.6:0,rx:1});
+    const rect=add('rect',{x:sx,y:barTop,width:Math.max(.3,ex-sx),height:barHeight,fill:previous.on?(inherited?'#075b37':'#168653'):(inherited?'#872333':'#c33f50'),rx:1});
     const mode=previous.on?'PÅ · Sparläge':'AV · Normaldrift';const msg=stamp(from)+'–'+stamp(to)+' · '+mode+' · '+(inherited?'Ärvt från avläsning ':'Avläst ')+stamp(previous._time)+' · '+v.toFixed(4)+' kr/kWh';
     rect.style.cursor='pointer';rect.setAttribute('tabindex','0');rect.setAttribute('role','button');rect.setAttribute('aria-label',msg);rect.addEventListener('click',()=>show(rect,msg));rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(rect,msg);}});
    }
