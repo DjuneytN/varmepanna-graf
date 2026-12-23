@@ -50,22 +50,15 @@ button{cursor:pointer}
 svg{width:100%;height:auto;display:block;overflow:visible}
 #chart-tip{position:absolute;z-index:2;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.5;box-shadow:0 4px 14px #0003;max-width:200px}
 #chart-tip.visible{display:block}
+.chart-tip{position:absolute;z-index:2;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.5;box-shadow:0 4px 14px #0003;max-width:230px}
 .legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:14px 0 0;font-size:.84rem;color:#4e4056}
 .legend i{display:inline-block;width:13px;height:13px;margin-right:6px;border-radius:3px;vertical-align:-2px}
 .status-heading{font-weight:750;margin:4px 0 8px;color:var(--deep)}
-.status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
-.status-card{border:0;border-radius:16px;padding:13px 8px;text-align:center;color:white;min-height:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;box-shadow:0 4px 12px #00000012}
-.status-card strong{font-size:1.12rem}
-.status-card span{font-size:.76rem;font-weight:700}
-.status-card small{font-size:.72rem;opacity:.92;margin-top:3px}
-.status-on{background:#168653}.status-off{background:#c33f50}.status-unknown{background:#777}
-.status-time{font-size:.78rem;font-weight:700;color:var(--muted);align-self:center;padding:0 2px}
 .status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .status-summary .metric{text-align:left;padding:15px;border-radius:18px}
 .status-summary .metric strong{font-size:1.05rem}
 .status-summary .metric span{font-size:.77rem}
 .muted{color:var(--muted);font-size:.87rem;line-height:1.5}
-#status-tip{font-weight:650;min-height:1.5em;margin:12px 0 4px}
 .empty-state{padding:18px;border:1px dashed #cfc2d4;border-radius:14px;text-align:center;color:var(--muted);background:#faf8fb}
 :focus-visible{outline:3px solid #d98324;outline-offset:3px}
 @media(max-width:620px){
@@ -73,7 +66,6 @@ svg{width:100%;height:auto;display:block;overflow:visible}
  .topbar{margin:0 -12px 16px;padding:20px 16px;border-radius:0 0 18px 18px}
  .toolbar{gap:8px}.toolbar label{width:100%}
  .summary{gap:7px}.metric{padding:11px 6px;border-radius:13px}.metric span{font-size:.72rem}
- .status-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
  .status-summary{gap:7px}.status-summary .metric{padding:10px 8px}
  .status-summary .metric strong{font-size:.9rem}
  .panel{border-radius:17px}
@@ -126,25 +118,20 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 
 <section class="view" id="view-actual" role="tabpanel" aria-labelledby="tab-actual" hidden>
   <div class="panel">
-    <h2>Faktiska lägen</h2>
-    <p class="panel-intro">Här visas enbart status som Plejd faktiskt har rapporterat vid en avläsning. Vi fyller inte i mellanliggande perioder.</p>
+    <h2>Faktiskt driftläge</h2>
+    <p class="panel-intro">Samma prisdiagram som i planeringen, men färgerna visar Plejds faktiskt rapporterade läge.</p>
     <div class="status-summary">
       <div class="metric"><strong id="actual-state">Ingen data</strong><span>Senaste rapporterade läge</span></div>
       <div class="metric"><strong id="actual-time">–</strong><span>Senaste avläsning</span></div>
-      <div class="metric"><strong id="actual-total">0</strong><span>Avläsningar denna dag</span></div>
+      <div class="metric"><strong id="actual-total">0</strong><span>Faktiska avläsningar</span></div>
     </div>
-    <div class="callout">
-      <div class="callout-icon" id="actual-icon">?</div>
-      <div><strong id="actual-title">Väntar på status</strong><p id="actual-detail">Ingen faktisk status har rapporterats för valt datum.</p></div>
+    <div class="callout"><div class="callout-icon" id="actual-icon">?</div><div><strong id="actual-title">Väntar på status</strong><p id="actual-detail">Ingen faktisk status har rapporterats för valt datum.</p></div></div>
+    <div class="chart-wrap" id="actual-chart-wrap">
+      <svg id="actual-chart" viewBox="0 0 1000 350" role="img" aria-label="Kvartspriser färgade efter faktiskt rapporterat Plejd-läge"></svg>
+      <div id="actual-chart-tip" class="chart-tip" role="status" aria-live="polite"></div>
     </div>
-    <div class="status-heading">Pris och faktiska statusavläsningar</div>
-    <p class="panel-intro">Prislinjen ger sammanhang. Gröna och röda markörer visar endast tidpunkter då Plejd faktiskt lästes av.</p>
-    <div class="chart-wrap" id="actual-chart-wrap"><svg id="actual-chart" viewBox="0 0 1000 350" role="img" aria-label="Spotpris med faktiska Plejd-avläsningar"></svg></div>
-    <div class="legend"><span><i style="background:#9c8da4"></i>Spotpris</span><span><i style="background:#168653"></i>Avläst PÅ · sparläge</span><span><i style="background:#c33f50"></i>Avläst AV · normaldrift</span></div>
-    <div class="status-heading" style="margin-top:20px">Observerade statusavläsningar</div>
-    <div id="status-grid" class="status-grid"></div>
-    <p id="status-tip" aria-live="polite"></p>
-    <p class="muted">Grönt = relä PÅ, sparläge. Rött = relä AV, normaldrift. Grått = ingen avläsning. Varje kort visar en faktisk avläsning och dess tidsstämpel. Uppdateras när GitHub-workflowet körs.</p>
+    <div class="legend"><span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span><span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span><span><i style="background:#a99caf"></i>Ingen avläsning i kvarten</span></div>
+    <p class="muted" style="margin-top:14px">Bara kvartar med en faktisk statusavläsning färgas. Övriga kvartar lämnas neutrala – ingen status antas mellan avläsningarna.</p>
   </div>
 </section>
 </main>
@@ -171,16 +158,15 @@ function price(value){return Number(value).toLocaleString('sv-SE',{minimumFracti
 
 function drawActualChart(q,observations){
  const svg=$('actual-chart');svg.replaceChildren();
- const ns='http://www.w3.org/2000/svg';
  const add=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
  const vals=q.map(x=>Number(x.price)).filter(Number.isFinite);if(!vals.length)return;
- const min=Math.min(0,...vals),max=Math.max(.1,...vals),left=65,right=975,top=45,bottom=275,step=(right-left)/q.length;
- for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=bottom-(v-min)/(max-min)*(bottom-top);add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'#6f6475','stroke-opacity':'.16'});add('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'#5c5261','font-size':13},v.toFixed(1));}
- q.forEach((p,i)=>{const x=left+i*step,y=bottom-(Number(p.price)-min)/(max-min)*(bottom-top);add('rect',{x:x+1,y,width:Math.max(2,step-2),height:Math.max(1,bottom-y),rx:2,fill:'#a99caf','fill-opacity':'.72'});if(i%Math.max(1,Math.floor(q.length/12))===0)add('text',{x:x+step/2,y:310,'text-anchor':'middle',fill:'#5c5261','font-size':13},time(p.start).slice(0,5));});
- const start=new Date(q[0].start).getTime(),end=new Date(q[q.length-1].end).getTime();
- observations.forEach(o=>{const t=new Date(o.at).getTime();if(!Number.isFinite(t)||t<start||t>end)return;const idx=q.findIndex(p=>t>=new Date(p.start).getTime()&&t<new Date(p.end).getTime());if(idx<0)return;const p=q[idx],x=left+((t-start)/(end-start))*(right-left),y=bottom-(Number(p.price)-min)/(max-min)*(bottom-top);add('line',{x1:x,y1:top,x2:x,y2:bottom,stroke:o.on?'#168653':'#c33f50','stroke-opacity':'.20','stroke-width':18});add('circle',{cx:x,cy:y,r:12,fill:o.on?'#168653':'#c33f50',stroke:'#fff','stroke-width':4});add('circle',{cx:x,cy:y,r:4,fill:'#fff'});});
+ const min=Math.min(0,...vals),max=Math.max(.1,...vals),left=65,right=975,top=45,bottom=275;
+ const step=(right-left)/q.length,zero=bottom-(0-min)/(max-min)*(bottom-top),byQuarter=new Map();
+ observations.forEach(o=>{const t=new Date(o.at).getTime();if(!Number.isFinite(t))return;const i=q.findIndex(p=>t>=new Date(p.start).getTime()&&t<new Date(p.end).getTime());if(i>=0)byQuarter.set(i,o);});
+ for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=bottom-(v-min)/(max-min)*(bottom-top);add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'currentColor','stroke-opacity':'.15'});add('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'currentColor','font-size':13},v.toFixed(1));}
+ add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
+ q.forEach((p,i)=>{const x=left+i*step,price=Number(p.price),y=bottom-(price-min)/(max-min)*(bottom-top),o=byQuarter.get(i);const fill=o?(o.on?'#168653':'#c33f50'):'#a99caf';const rect=add('rect',{x:x+1,y:Math.min(y,zero),width:Math.max(2,step-2),height:Math.max(1,Math.abs(zero-y)),fill,rx:2});rect.style.cursor='pointer';rect.setAttribute('tabindex','0');rect.setAttribute('role','button');const mode=o?(o.on?'Faktiskt sparläge · Plejd PÅ':'Faktisk normaldrift · Plejd AV'):'Ingen avläsning i kvarten';rect.setAttribute('aria-label',time(p.start)+', '+price.toFixed(4)+' kr/kWh, '+mode);const show=()=>{const tip=$('actual-chart-tip'),wrap=$('actual-chart-wrap');tip.textContent=time(p.start)+'–'+time(p.end)+' · '+price.toFixed(4)+' kr/kWh · '+mode+(o?' · avläst '+time(o.at):'');tip.style.display='block';const bounds=wrap.getBoundingClientRect(),bar=rect.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,center=bar.left-bounds.left+bar.width/2;tip.style.left=Math.max(0,Math.min(center-w/2,bounds.width-w))+'px';tip.style.top=Math.max(0,bar.top-bounds.top-h-8)+'px';};rect.addEventListener('click',show);rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});if(i%Math.max(1,Math.floor(q.length/24))===0)add('text',{x:x+step/2,y:310,'text-anchor':'middle',fill:'currentColor','font-size':13},time(p.start));});
 }
-
 function setTab(which){
  const plan=which==='plan';
  $('tab-plan').setAttribute('aria-selected',String(plan));
@@ -196,8 +182,7 @@ $('tab-actual').addEventListener('click',()=>setTab('actual'));
 async function load(date){
  $('chart').replaceChildren();
  $('actual-chart').replaceChildren();
- $('status-grid').replaceChildren();
- $('status-tip').textContent='';
+ $('actual-chart-tip').style.display='none';
  $('chart-tip').classList.remove('visible');
  $('info').textContent='Laddar…';
  $('actual-state').textContent='Ingen data';
@@ -287,24 +272,6 @@ async function load(date){
   drawActualChart(q,observations);
   $('actual-total').textContent=String(observations.length);
 
-  observations.forEach(o=>{
-   let t=new Date(o.at).getTime();
-   let i=q.findIndex(p=>t>=new Date(p.start).getTime()&&t<new Date(p.end).getTime());
-   let card=document.createElement('button');
-   card.type='button';
-   card.className='status-card '+(o.on?'status-on':'status-off');
-   const strong=document.createElement('strong');strong.textContent=o.on?'PÅ':'AV';
-   const span=document.createElement('span');span.textContent=o.on?'SPARLÄGE':'NORMALDRIFT';
-   const small=document.createElement('small');small.textContent=time(o.at);
-   card.append(strong,span,small);
-   card.addEventListener('click',()=>{
-    $('status-tip').textContent='Faktisk avläsning '+time(o.at)+': '+(o.on?'PÅ – SPARLÄGE':'AV – NORMALDRIFT');
-   });
-   if(i>=0){
-    let label=document.createElement('div');label.className='status-time';label.textContent=time(q[i].start);
-    $('status-grid').append(label,card);
-   }else{$('status-grid').append(card);}
-  });
 
   if(observations.length){
    const latest=observations[observations.length-1];
@@ -314,16 +281,12 @@ async function load(date){
    $('actual-title').textContent=latest.on?'Sparläge senast rapporterat':'Normaldrift senast rapporterad';
    $('actual-detail').textContent='Plejd rapporterade relä '+(latest.on?'PÅ':'AV')+' vid '+time(latest.at)+'.';
   }else{
-   let empty=document.createElement('div');empty.className='empty-state';
-   empty.textContent='Ingen faktisk statusavläsning finns sparad för valt datum.';
-   $('status-grid').append(empty);
   }
 
-  $('info').textContent=d.date+' · '+q.length+' kvartar · '+observations.length+' faktiska statusavläsningar · uppdaterad '+new Date(d.updated).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'});
+  $('info').textContent=d.date+' · '+q.length+' kvartar · '+observations.length+' faktiska avläsningar · uppdaterad '+new Date(d.updated).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'});
  }catch(e){
   $('info').textContent=e.message;
   $('plan-detail').textContent='Ingen planeringsdata kunde läsas in.';
-  $('status-grid').innerHTML='<div class="empty-state">Ingen data kunde hämtas för valt datum.</div>';
  }
 }
 
