@@ -15,8 +15,8 @@
   --line:#e9e3ed;--shadow:0 5px 18px #3b16400e;
 }
 *{box-sizing:border-box}
-body{max-width:1080px;margin:0 auto;padding:0 16px 36px}
-.topbar{margin:0 -16px 20px;padding:24px max(16px,calc((100% - 1048px)/2));background:linear-gradient(115deg,#76218a,#55116c);color:white;border-radius:0 0 22px 22px}
+body{max-width:1120px;margin:0 auto;padding:0 16px 36px}
+.topbar{margin:0 -16px 20px;padding:25px max(16px,calc((100% - 1088px)/2));background:linear-gradient(115deg,#76218a,#55116c);color:white;border-radius:0 0 22px 22px;box-shadow:0 8px 24px #42104d20}
 .topbar h1{font-size:clamp(1.35rem,4vw,2rem);margin:0 0 5px}
 .topbar p{margin:0;color:#f0dff5;font-size:.94rem;line-height:1.45}
 .toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 16px}
@@ -27,42 +27,42 @@ button{cursor:pointer}
 .primary{border:0;border-radius:11px;background:var(--purple);color:white;padding:10px 18px;font-weight:700;min-height:42px}
 .primary:active{transform:translateY(1px)}
 #info{margin:0 0 14px;color:var(--muted);font-size:.88rem;min-height:1.3em}
-.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border:1px solid #d8c5df;background:#fff;border-radius:16px;margin:0 0 16px;box-shadow:var(--shadow)}
-.tab{border:0;background:transparent;color:var(--purple);border-radius:12px;padding:12px 10px;font-weight:750}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:5px;border:1px solid #d8c5df;background:#fff;border-radius:999px;margin:0 0 18px;box-shadow:var(--shadow)}
+.tab{border:0;background:transparent;color:var(--purple);border-radius:999px;padding:13px 10px;font-weight:750;font-size:1rem}
 .tab[aria-selected="true"]{background:var(--deep);color:white}
 .view{display:none}
 .view.active{display:block}
-.panel{background:white;border:1px solid var(--line);border-radius:20px;padding:clamp(14px,3vw,22px);box-shadow:var(--shadow);margin-bottom:16px}
-.panel h2{font-size:1.18rem;margin:0 0 14px;color:var(--deep)}
-.panel-intro{margin:-6px 0 15px;color:var(--muted);font-size:.9rem;line-height:1.45}
+.panel{background:white;border:1px solid #e8e0ec;border-radius:24px;padding:clamp(16px,3vw,24px);box-shadow:0 7px 25px #3b164012;margin-bottom:16px}
+.panel h2{font-size:1.28rem;margin:0 0 7px;color:var(--deep);letter-spacing:-.02em}
+.panel-intro{margin:0 0 17px;color:var(--muted);font-size:.9rem;line-height:1.45}
 .summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.metric{border:1px solid var(--line);background:#fff;border-radius:16px;padding:14px 10px;text-align:center;min-width:0;box-shadow:var(--shadow)}
-.metric .symbol{font-size:1.35rem;line-height:1.3;color:var(--green)}
+.metric{border:1px solid #eee8f1;background:#fff;border-radius:19px;padding:16px 10px;text-align:center;min-width:0;box-shadow:0 5px 16px #3510440d}
+.metric .symbol{font-size:1.65rem;line-height:1.3;color:var(--green);font-weight:750}
 .metric strong{display:block;font-size:clamp(1.05rem,3vw,1.45rem);line-height:1.35;color:var(--deep);overflow-wrap:anywhere}
 .metric span{display:block;font-size:.8rem;color:var(--muted);margin-top:3px}
-.metric.accent{background:linear-gradient(145deg,#329c49,#25843c);color:white;border-color:transparent}
+.metric.accent{background:linear-gradient(145deg,#329c49,#25843c);color:white;border-color:transparent;box-shadow:0 7px 18px #25843c25}
 .metric.accent strong,.metric.accent span,.metric.accent .symbol{color:white}
-.callout{display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:16px;background:#f4eff8;border:1px solid #ebe2f0;margin:0 0 17px}
-.callout-icon{width:42px;height:42px;flex:0 0 42px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:white;font-size:1.2rem;font-weight:800}
+.callout{display:flex;align-items:center;gap:13px;padding:15px 17px;border-radius:20px;background:linear-gradient(110deg,#f5f0f8,#f1edf6);border:1px solid #ebe2f0;margin:0 0 18px}
+.callout-icon{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:white;font-size:1.3rem;font-weight:800}
 .callout strong{display:block;color:var(--deep);font-size:1rem}
 .callout p{margin:2px 0 0;font-size:.87rem;color:#55445e;line-height:1.4}
-.chart-wrap{position:relative;width:100%;overflow:hidden}
+.chart-wrap{position:relative;width:100%;overflow:hidden;padding-top:3px}
 svg{width:100%;height:auto;display:block;overflow:visible}
 #chart-tip{position:absolute;z-index:2;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.5;box-shadow:0 4px 14px #0003;max-width:200px}
 #chart-tip.visible{display:block}
 .legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:14px 0 0;font-size:.84rem;color:#4e4056}
 .legend i{display:inline-block;width:13px;height:13px;margin-right:6px;border-radius:3px;vertical-align:-2px}
 .status-heading{font-weight:750;margin:4px 0 8px;color:var(--deep)}
-.status-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
-.status-card{border:0;border-radius:12px;padding:12px 8px;text-align:center;color:white;min-height:76px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;box-shadow:0 3px 9px #00000012}
+.status-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-top:12px}
+.status-card{border:0;border-radius:16px;padding:13px 8px;text-align:center;color:white;min-height:88px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:3px;box-shadow:0 4px 12px #00000012}
 .status-card strong{font-size:1.12rem}
 .status-card span{font-size:.76rem;font-weight:700}
 .status-card small{font-size:.72rem;opacity:.92;margin-top:3px}
 .status-on{background:#168653}.status-off{background:#c33f50}.status-unknown{background:#777}
 .status-time{font-size:.78rem;font-weight:700;color:var(--muted);align-self:center;padding:0 2px}
 .status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.status-summary .metric{text-align:left;padding:13px}
-.status-summary .metric strong{font-size:1.02rem}
+.status-summary .metric{text-align:left;padding:15px;border-radius:18px}
+.status-summary .metric strong{font-size:1.05rem}
 .status-summary .metric span{font-size:.77rem}
 .muted{color:var(--muted);font-size:.87rem;line-height:1.5}
 #status-tip{font-weight:650;min-height:1.5em;margin:12px 0 4px}
@@ -84,7 +84,7 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 <body>
 <header class="topbar">
   <h1>Värmepanna · Spotpris SE4</h1>
-  <p>16 prisoptimerade kvartar (4 timmar/dygn). Sparblock om 15, 30 eller 60 minuter enligt cron-schemat, med minst en hel normaldriftsperiod mellan sparblocken. Plejd PÅ = sparläge (framledning −5 °C).</p>
+  <p>Prisoptimering för SE4 · 16 utvalda kvartar per dygn. Sparblock om 15, 30 eller 60 minuter enligt cron-schemat. Plejd PÅ = sparläge (framledning −5 °C).</p>
 </header>
 
 <div class="toolbar">
@@ -106,7 +106,7 @@ svg{width:100%;height:auto;display:block;overflow:visible}
     <p class="panel-intro">Spotpriser och de kvartar som algoritmen har valt för sparläge.</p>
     <div class="summary">
       <div class="metric"><div class="symbol">↓</div><strong id="lowest">–</strong><span>Lägsta pris</span></div>
-      <div class="metric accent"><div class="symbol">⌁</div><strong id="planned-count">–</strong><span>Planerade sparkvartar</span></div>
+      <div class="metric accent"><div class="symbol">⌁</div><strong id="average">–</strong><span>Snittpris idag</span></div>
       <div class="metric"><div class="symbol">↑</div><strong id="highest">–</strong><span>Högsta pris</span></div>
     </div>
     <div class="callout">
@@ -137,7 +137,11 @@ svg{width:100%;height:auto;display:block;overflow:visible}
       <div class="callout-icon" id="actual-icon">?</div>
       <div><strong id="actual-title">Väntar på status</strong><p id="actual-detail">Ingen faktisk status har rapporterats för valt datum.</p></div>
     </div>
-    <div class="status-heading">Observerade statusavläsningar</div>
+    <div class="status-heading">Pris och faktiska statusavläsningar</div>
+    <p class="panel-intro">Prislinjen ger sammanhang. Gröna och röda markörer visar endast tidpunkter då Plejd faktiskt lästes av.</p>
+    <div class="chart-wrap" id="actual-chart-wrap"><svg id="actual-chart" viewBox="0 0 1000 350" role="img" aria-label="Spotpris med faktiska Plejd-avläsningar"></svg></div>
+    <div class="legend"><span><i style="background:#9c8da4"></i>Spotpris</span><span><i style="background:#168653"></i>Avläst PÅ · sparläge</span><span><i style="background:#c33f50"></i>Avläst AV · normaldrift</span></div>
+    <div class="status-heading" style="margin-top:20px">Observerade statusavläsningar</div>
     <div id="status-grid" class="status-grid"></div>
     <p id="status-tip" aria-live="polite"></p>
     <p class="muted">Grönt = relä PÅ, sparläge. Rött = relä AV, normaldrift. Grått = ingen avläsning. Varje kort visar en faktisk avläsning och dess tidsstämpel. Uppdateras när GitHub-workflowet körs.</p>
@@ -165,6 +169,18 @@ function time(value){
 }
 function price(value){return Number(value).toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:4})+' kr/kWh';}
 
+function drawActualChart(q,observations){
+ const svg=$('actual-chart');svg.replaceChildren();
+ const ns='http://www.w3.org/2000/svg';
+ const add=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
+ const vals=q.map(x=>Number(x.price)).filter(Number.isFinite);if(!vals.length)return;
+ const min=Math.min(0,...vals),max=Math.max(.1,...vals),left=65,right=975,top=45,bottom=275,step=(right-left)/q.length;
+ for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=bottom-(v-min)/(max-min)*(bottom-top);add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'#6f6475','stroke-opacity':'.16'});add('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'#5c5261','font-size':13},v.toFixed(1));}
+ q.forEach((p,i)=>{const x=left+i*step,y=bottom-(Number(p.price)-min)/(max-min)*(bottom-top);add('rect',{x:x+1,y,width:Math.max(2,step-2),height:Math.max(1,bottom-y),rx:2,fill:'#a99caf','fill-opacity':'.72'});if(i%Math.max(1,Math.floor(q.length/12))===0)add('text',{x:x+step/2,y:310,'text-anchor':'middle',fill:'#5c5261','font-size':13},time(p.start).slice(0,5));});
+ const start=new Date(q[0].start).getTime(),end=new Date(q[q.length-1].end).getTime();
+ observations.forEach(o=>{const t=new Date(o.at).getTime();if(!Number.isFinite(t)||t<start||t>end)return;const idx=q.findIndex(p=>t>=new Date(p.start).getTime()&&t<new Date(p.end).getTime());if(idx<0)return;const p=q[idx],x=left+((t-start)/(end-start))*(right-left),y=bottom-(Number(p.price)-min)/(max-min)*(bottom-top);add('line',{x1:x,y1:top,x2:x,y2:bottom,stroke:o.on?'#168653':'#c33f50','stroke-opacity':'.20','stroke-width':18});add('circle',{cx:x,cy:y,r:12,fill:o.on?'#168653':'#c33f50',stroke:'#fff','stroke-width':4});add('circle',{cx:x,cy:y,r:4,fill:'#fff'});});
+}
+
 function setTab(which){
  const plan=which==='plan';
  $('tab-plan').setAttribute('aria-selected',String(plan));
@@ -179,6 +195,7 @@ $('tab-actual').addEventListener('click',()=>setTab('actual'));
 
 async function load(date){
  $('chart').replaceChildren();
+ $('actual-chart').replaceChildren();
  $('status-grid').replaceChildren();
  $('status-tip').textContent='';
  $('chart-tip').classList.remove('visible');
@@ -190,7 +207,7 @@ async function load(date){
  $('actual-title').textContent='Väntar på status';
  $('actual-detail').textContent='Ingen faktisk status har rapporterats för valt datum.';
  $('lowest').textContent='–';$('highest').textContent='–';
- $('planned-count').textContent='–';$('plan-detail').textContent='Läser in dagens plan…';
+ $('average').textContent='–';$('plan-detail').textContent='Läser in dagens plan…';
 
  try{
   if(!/^\d{4}-\d{2}-\d{2}$/.test(date))
@@ -208,8 +225,8 @@ async function load(date){
   const planned=q.filter(x=>x.planned).length;
   $('lowest').textContent=price(low);
   $('highest').textContent=price(high);
-  $('planned-count').textContent=planned+' / '+q.length;
-  $('plan-detail').textContent=planned+' planerade sparkvartar · '+Math.round(planned*15/60*10)/10+' timmar totalt enligt dagens plan.';
+  $('average').textContent=price(prices.reduce((a,b)=>a+b,0)/prices.length);
+  $('plan-detail').textContent=planned+' av '+q.length+' kvartar planerade · '+Math.round(planned*15/60*10)/10+' timmar sparläge totalt enligt dagens plan.';
 
   let max=Math.max(0.1,...prices);
   let min=Math.min(0,...prices);
@@ -267,6 +284,7 @@ async function load(date){
   // Faktiska statusavläsningar – sorteras men antas inte gälla mellan avläsningar.
   let observations=d.observations||[];
   observations=[...observations].sort((a,b)=>new Date(a.at)-new Date(b.at));
+  drawActualChart(q,observations);
   $('actual-total').textContent=String(observations.length);
 
   observations.forEach(o=>{
