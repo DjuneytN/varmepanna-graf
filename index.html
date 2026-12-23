@@ -46,11 +46,11 @@ button{cursor:pointer}
 .callout-icon{width:46px;height:46px;flex:0 0 46px;border-radius:50%;display:grid;place-items:center;background:var(--purple);color:white;font-size:1.3rem;font-weight:800}
 .callout strong{display:block;color:var(--deep);font-size:1rem}
 .callout p{margin:2px 0 0;font-size:.87rem;color:#55445e;line-height:1.4}
-.chart-wrap{position:relative;width:100%;overflow:hidden;padding-top:3px}
+.chart-wrap{position:relative;width:100%;overflow:visible;padding:12px 0 3px}
 svg{width:100%;height:auto;display:block;overflow:visible}
-#chart-tip{position:absolute;z-index:2;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.5;box-shadow:0 4px 14px #0003;max-width:200px}
+#chart-tip{position:absolute;z-index:20;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.5;box-shadow:0 4px 14px #0003;width:max-content;max-width:min(260px,calc(100vw - 56px));white-space:normal}
 #chart-tip.visible{display:block}
-.chart-tip{position:absolute;z-index:2;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:9px 12px;font-size:.84rem;line-height:1.5;box-shadow:0 4px 14px #0003;max-width:230px}
+.chart-tip{position:absolute;z-index:20;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.5;box-shadow:0 4px 14px #0003;width:max-content;max-width:min(280px,calc(100vw - 56px));white-space:normal}
 .legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:14px 0 0;font-size:.84rem;color:#4e4056}
 .legend i{display:inline-block;width:13px;height:13px;margin-right:6px;border-radius:3px;vertical-align:-2px}
 .status-heading{font-weight:750;margin:4px 0 8px;color:var(--deep)}
@@ -119,7 +119,7 @@ svg{width:100%;height:auto;display:block;overflow:visible}
 <section class="view" id="view-actual" role="tabpanel" aria-labelledby="tab-actual" hidden>
   <div class="panel">
     <h2>Faktiskt driftläge</h2>
-    <p class="panel-intro">Samma prisdiagram som i planeringen, men färgerna visar Plejds faktiskt rapporterade läge.</p>
+    <p class="panel-intro">Samma prisdiagram som i planeringen. Färgerna följer senast avlästa reläläge tills en ny avläsning rapporteras.</p>
     <div class="status-summary">
       <div class="metric"><strong id="actual-state">Ingen data</strong><span>Senaste rapporterade läge</span></div>
       <div class="metric"><strong id="actual-time">–</strong><span>Senaste avläsning</span></div>
@@ -130,8 +130,8 @@ svg{width:100%;height:auto;display:block;overflow:visible}
       <svg id="actual-chart" viewBox="0 0 1000 350" role="img" aria-label="Kvartspriser färgade efter faktiskt rapporterat Plejd-läge"></svg>
       <div id="actual-chart-tip" class="chart-tip" role="status" aria-live="polite"></div>
     </div>
-    <div class="legend"><span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span><span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span><span><i style="background:#a99caf"></i>Ingen avläsning i kvarten</span></div>
-    <p class="muted" style="margin-top:14px">Bara kvartar med en faktisk statusavläsning färgas. Övriga kvartar lämnas neutrala – ingen status antas mellan avläsningarna.</p>
+    <div class="legend"><span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span><span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span><span><i style="background:#a99caf"></i>Ingen tidigare avläsning</span></div>
+    <p class="muted" style="margin-top:14px">Varje kvart visar senast kända läge. Efter en avläsning ärver kommande kvartar samma färg tills nästa avläsning. Grått visas bara innan dagens första avläsning.</p>
   </div>
 </section>
 </main>
@@ -161,11 +161,12 @@ function drawActualChart(q,observations){
  const add=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
  const vals=q.map(x=>Number(x.price)).filter(Number.isFinite);if(!vals.length)return;
  const min=Math.min(0,...vals),max=Math.max(.1,...vals),left=65,right=975,top=45,bottom=275;
- const step=(right-left)/q.length,zero=bottom-(0-min)/(max-min)*(bottom-top),byQuarter=new Map();
- observations.forEach(o=>{const t=new Date(o.at).getTime();if(!Number.isFinite(t))return;const i=q.findIndex(p=>t>=new Date(p.start).getTime()&&t<new Date(p.end).getTime());if(i>=0)byQuarter.set(i,o);});
+ const step=(right-left)/q.length,zero=bottom-(0-min)/(max-min)*(bottom-top);
+ const valid=observations.map(o=>({...o,_time:new Date(o.at).getTime()})).filter(o=>Number.isFinite(o._time)).sort((a,b)=>a._time-b._time);
+ let obsIndex=0,last=null;
  for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=bottom-(v-min)/(max-min)*(bottom-top);add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'currentColor','stroke-opacity':'.15'});add('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'currentColor','font-size':13},v.toFixed(1));}
  add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
- q.forEach((p,i)=>{const x=left+i*step,price=Number(p.price),y=bottom-(price-min)/(max-min)*(bottom-top),o=byQuarter.get(i);const fill=o?(o.on?'#168653':'#c33f50'):'#a99caf';const rect=add('rect',{x:x+1,y:Math.min(y,zero),width:Math.max(2,step-2),height:Math.max(1,Math.abs(zero-y)),fill,rx:2});rect.style.cursor='pointer';rect.setAttribute('tabindex','0');rect.setAttribute('role','button');const mode=o?(o.on?'Faktiskt sparläge · Plejd PÅ':'Faktisk normaldrift · Plejd AV'):'Ingen avläsning i kvarten';rect.setAttribute('aria-label',time(p.start)+', '+price.toFixed(4)+' kr/kWh, '+mode);const show=()=>{const tip=$('actual-chart-tip'),wrap=$('actual-chart-wrap');tip.textContent=time(p.start)+'–'+time(p.end)+' · '+price.toFixed(4)+' kr/kWh · '+mode+(o?' · avläst '+time(o.at):'');tip.style.display='block';const bounds=wrap.getBoundingClientRect(),bar=rect.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,center=bar.left-bounds.left+bar.width/2;tip.style.left=Math.max(0,Math.min(center-w/2,bounds.width-w))+'px';tip.style.top=Math.max(0,bar.top-bounds.top-h-8)+'px';};rect.addEventListener('click',show);rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});if(i%Math.max(1,Math.floor(q.length/24))===0)add('text',{x:x+step/2,y:310,'text-anchor':'middle',fill:'currentColor','font-size':13},time(p.start));});
+ q.forEach((p,i)=>{const pStart=new Date(p.start).getTime(),pEnd=new Date(p.end).getTime();while(obsIndex<valid.length&&valid[obsIndex]._time<pEnd){last=valid[obsIndex++];}const o=last;const x=left+i*step,price=Number(p.price),y=bottom-(price-min)/(max-min)*(bottom-top);const fill=o?(o.on?'#168653':'#c33f50'):'#a99caf';const rect=add('rect',{x:x+1,y:Math.min(y,zero),width:Math.max(2,step-2),height:Math.max(1,Math.abs(zero-y)),fill,rx:2});rect.style.cursor='pointer';rect.setAttribute('tabindex','0');rect.setAttribute('role','button');const mode=o?(o.on?'Sparläge · Plejd PÅ':'Normaldrift · Plejd AV'):'Ingen tidigare avläsning';const inherited=o&&o._time<pStart;rect.setAttribute('aria-label',time(p.start)+', '+price.toFixed(4)+' kr/kWh, '+mode);const show=()=>{const tip=$('actual-chart-tip'),wrap=$('actual-chart-wrap');tip.textContent=time(p.start)+'–'+time(p.end)+' · '+price.toFixed(4)+' kr/kWh · '+mode+(o?' · senast avläst '+time(o.at)+(inherited?' (ärvt läge)':''):'');tip.style.display='block';const bounds=wrap.getBoundingClientRect(),bar=rect.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,center=bar.left-bounds.left+bar.width/2;tip.style.left=Math.max(0,Math.min(center-w/2,bounds.width-w))+'px';const above=bar.top-bounds.top-h-8;tip.style.top=(above>=0?above:bar.bottom-bounds.top+8)+'px';};rect.addEventListener('click',show);rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show();}});if(i%Math.max(1,Math.floor(q.length/24))===0)add('text',{x:x+step/2,y:310,'text-anchor':'middle',fill:'currentColor','font-size':13},time(p.start));});
 }
 function setTab(which){
  const plan=which==='plan';
