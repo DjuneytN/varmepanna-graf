@@ -35,7 +35,7 @@ button{cursor:pointer}
 .panel{background:white;border:1px solid #e8e0ec;border-radius:24px;padding:clamp(16px,3vw,24px);box-shadow:0 7px 25px #3b164012;margin-bottom:16px}
 .panel h2{font-size:1.28rem;margin:0 0 7px;color:var(--deep);letter-spacing:-.02em}
 .panel-intro{margin:0 0 17px;color:var(--muted);font-size:.9rem;line-height:1.45}
-.summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.summary,.status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
 .metric{border:1px solid #eee8f1;background:#fff;border-radius:19px;padding:16px 10px;text-align:center;min-width:0;box-shadow:0 5px 16px #3510440d}
 .metric .symbol{font-size:1.65rem;line-height:1.3;color:var(--green);font-weight:750}
 .metric strong{display:block;font-size:clamp(1.05rem,3vw,1.45rem);line-height:1.35;color:var(--deep);overflow-wrap:anywhere}
@@ -48,29 +48,39 @@ button{cursor:pointer}
 .callout p{margin:2px 0 0;font-size:.87rem;color:#55445e;line-height:1.4}
 .chart-wrap{position:relative;width:100%;overflow:visible;padding:12px 0 3px}
 svg{width:100%;height:auto;display:block;overflow:visible}
-#chart-tip{position:absolute;z-index:20;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.5;box-shadow:0 4px 14px #0003;width:max-content;max-width:min(260px,calc(100vw - 56px));white-space:normal}
+#chart-tip,.chart-tip{position:absolute;z-index:20;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.5;box-shadow:0 4px 14px #0003;width:max-content;max-width:min(280px,calc(100vw - 56px));white-space:normal}
 #chart-tip.visible{display:block}
-.chart-tip{position:absolute;z-index:20;display:none;pointer-events:none;background:#261331;color:white;border:1px solid #92749d;border-radius:10px;padding:10px 12px;font-size:.9rem;line-height:1.5;box-shadow:0 4px 14px #0003;width:max-content;max-width:min(280px,calc(100vw - 56px));white-space:normal}
 .legend{display:flex;flex-wrap:wrap;gap:12px 20px;margin:14px 0 0;font-size:.84rem;color:#4e4056}
 .legend i{display:inline-block;width:13px;height:13px;margin-right:6px;border-radius:3px;vertical-align:-2px}
-.status-heading{font-weight:750;margin:4px 0 8px;color:var(--deep)}
-.status-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px}
-.status-summary .metric{text-align:center;padding:16px 10px;border-radius:19px}
-.status-summary .metric strong{font-size:clamp(1.05rem,3vw,1.45rem)}
-.status-summary .metric span{font-size:.8rem}
 .muted{color:var(--muted);font-size:.87rem;line-height:1.5}
-.empty-state{padding:18px;border:1px dashed #cfc2d4;border-radius:14px;text-align:center;color:var(--muted);background:#faf8fb}
 :focus-visible{outline:3px solid #d98324;outline-offset:3px}
-@media(max-width:620px){
- body{padding:0 12px 26px}
- .topbar{margin:0 -12px 16px;padding:20px 16px;border-radius:0 0 18px 18px}
- .toolbar{gap:8px}.toolbar label{width:100%}
- .summary{gap:7px}.metric{padding:11px 6px;border-radius:13px}.metric span{font-size:.72rem}
- .status-summary{gap:7px}.status-summary .metric{padding:11px 6px;border-radius:13px}
- .status-summary .metric span{font-size:.72rem}
- .panel{border-radius:17px}
+
+/* Faktiskt läge: samma kortstorlek som planering, men lägesstyrda färger. */
+#actual-state{
+  overflow-wrap:normal;
+  word-break:normal;
+  hyphens:none;
+  font-size:clamp(.82rem,2.5vw,1.25rem);
 }
-@media(prefers-reduced-motion:no-preference){.panel,.metric,.primary{transition:box-shadow .18s ease,transform .18s ease}}
+#actual-state.on{color:#168653}
+#actual-state.off{color:#c33f50}
+#actual-state+span{overflow-wrap:normal}
+.status-summary .metric .symbol.on{color:#168653}
+.status-summary .metric .symbol.off{color:#c33f50}
+
+@media(max-width:620px){
+  body{padding:0 12px 26px}
+  .topbar{margin:0 -12px 16px;padding:20px 16px;border-radius:0 0 18px 18px}
+  .toolbar{gap:8px}
+  .toolbar label{width:100%}
+  .summary,.status-summary{gap:7px}
+  .metric{padding:11px 6px;border-radius:13px}
+  .metric span{font-size:.72rem}
+  .panel{border-radius:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .panel,.metric,.primary{transition:box-shadow .18s ease,transform .18s ease}
+}
 </style>
 </head>
 <body>
@@ -121,16 +131,40 @@ svg{width:100%;height:auto;display:block;overflow:visible}
     <h2>Faktiskt driftläge</h2>
     <p class="panel-intro">Samma prisdiagram som i planeringen. Ärvda lägen markeras med mörkare grön eller röd färg och visas endast för passerad tid. Nya avläsningar börjar gälla vid sin exakta tidpunkt.</p>
     <div class="status-summary">
-      <div class="metric"><div class="symbol">●</div><strong id="actual-state">Ingen data</strong><span>Senaste rapporterade läge</span></div>
-      <div class="metric accent"><div class="symbol">◷</div><strong id="actual-time">–</strong><span>Senaste avläsning</span></div>
-      <div class="metric"><div class="symbol">✓</div><strong id="actual-total">0</strong><span>Faktiska avläsningar</span></div>
+      <div class="metric">
+        <div class="symbol" id="actual-state-symbol">●</div>
+        <strong id="actual-state">Ingen data</strong>
+        <span>Senaste rapporterade läge</span>
+      </div>
+      <div class="metric accent">
+        <div class="symbol">◷</div>
+        <strong id="actual-time">–</strong>
+        <span>Senaste avläsning</span>
+      </div>
+      <div class="metric">
+        <div class="symbol">✓</div>
+        <strong id="actual-total">0</strong>
+        <span>Faktiska avläsningar</span>
+      </div>
     </div>
-    <div class="callout"><div class="callout-icon" id="actual-icon">?</div><div><strong id="actual-title">Väntar på status</strong><p id="actual-detail">Ingen faktisk status har rapporterats för valt datum.</p></div></div>
+    <div class="callout">
+      <div class="callout-icon" id="actual-icon">?</div>
+      <div>
+        <strong id="actual-title">Väntar på status</strong>
+        <p id="actual-detail">Ingen faktisk status har rapporterats för valt datum.</p>
+      </div>
+    </div>
     <div class="chart-wrap" id="actual-chart-wrap">
       <svg id="actual-chart" viewBox="0 0 1000 350" role="img" aria-label="Kvartspriser färgade efter faktiskt rapporterat Plejd-läge"></svg>
       <div id="actual-chart-tip" class="chart-tip" role="status" aria-live="polite"></div>
     </div>
-    <div class="legend"><span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span><span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span><span><i style="background:#a99caf"></i>Ingen avläsning / framtid</span><span><i style="background:#075b37"></i>Ärvt PÅ</span><span><i style="background:#872333"></i>Ärvt AV</span></div>
+    <div class="legend">
+      <span><i style="background:#168653"></i>Faktiskt sparläge · Plejd PÅ</span>
+      <span><i style="background:#c33f50"></i>Faktisk normaldrift · Plejd AV</span>
+      <span><i style="background:#a99caf"></i>Ingen avläsning / framtid</span>
+      <span><i style="background:#075b37"></i>Ärvt PÅ</span>
+      <span><i style="background:#872333"></i>Ärvt AV</span>
+    </div>
     <p class="muted" style="margin-top:14px">Avläst PÅ är grönt och avläst AV är rött. Ärvda lägen har mörkare grön respektive röd färg. En avläsning börjar gälla vid exakt rapporterad tidpunkt och ärvs bara fram till nästa avläsning eller aktuell tid.</p>
   </div>
 </section>
@@ -142,179 +176,346 @@ const $=id=>document.getElementById(id);
 const ns='http://www.w3.org/2000/svg';
 
 function add(tag,attrs,text){
- let e=document.createElementNS(ns,tag);
- Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
- if(text!==undefined)e.textContent=text;
- $('chart').append(e);
- return e;
+  let e=document.createElementNS(ns,tag);
+  Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+  if(text!==undefined)e.textContent=text;
+  $('chart').append(e);
+  return e;
 }
 
 function time(value){
- return new Date(value).toLocaleTimeString('sv-SE',{
-  hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'
- });
+  return new Date(value).toLocaleTimeString('sv-SE',{
+    hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'
+  });
 }
-function price(value){return Number(value).toLocaleString('sv-SE',{minimumFractionDigits:2,maximumFractionDigits:4})+' kr/kWh';}
+
+function price(value){
+  return Number(value).toLocaleString('sv-SE',{
+    minimumFractionDigits:2,maximumFractionDigits:4
+  })+' kr/kWh';
+}
 
 function drawActualChart(q,observations){
- const svg=$('actual-chart');svg.replaceChildren();
- const add=(tag,attrs,text)=>{const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(text!==undefined)e.textContent=text;svg.append(e);return e;};
- const vals=q.map(x=>Number(x.price)).filter(Number.isFinite);if(!vals.length)return;
- const min=Math.min(0,...vals),max=Math.max(.1,...vals),left=65,right=975,top=45,bottom=275;
- const step=(right-left)/q.length,zero=bottom-(0-min)/(max-min)*(bottom-top),now=Date.now();
- const valid=observations.map(o=>({...o,_time:new Date(o.at).getTime()})).filter(o=>Number.isFinite(o._time)&&o._time<=now).sort((a,b)=>a._time-b._time);
- const stamp=t=>new Date(t).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',second:'2-digit',timeZone:'Europe/Stockholm'});
- for(let k=0;k<=4;k++){const v=min+(max-min)*k/4,y=bottom-(v-min)/(max-min)*(bottom-top);add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'currentColor','stroke-opacity':'.15'});add('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'currentColor','font-size':13},v.toFixed(1));}
- add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
- const show=(rect,msg)=>{const tip=$('actual-chart-tip'),wrap=$('actual-chart-wrap');tip.textContent=msg;tip.style.display='block';const bounds=wrap.getBoundingClientRect(),bar=rect.getBoundingClientRect(),w=tip.offsetWidth,h=tip.offsetHeight,center=bar.left-bounds.left+bar.width/2;tip.style.left=Math.max(0,Math.min(center-w/2,bounds.width-w))+'px';const above=bar.top-bounds.top-h-8;tip.style.top=(above>=0?above:bar.bottom-bounds.top+8)+'px';};
- q.forEach((p,i)=>{
-  const start=new Date(p.start).getTime(),end=new Date(p.end).getTime(),cut=Math.min(end,now),x=left+i*step,v=Number(p.price),y=bottom-(v-min)/(max-min)*(bottom-top),barTop=Math.min(y,zero),barHeight=Math.max(1,Math.abs(zero-y));
-  // Neutral bakgrund. Bara tid som redan passerat får ärvd status.
-  add('rect',{x:x+1,y:barTop,width:Math.max(2,step-2),height:barHeight,fill:'#a99caf',rx:2});
-  if(cut>start){
-   const changes=valid.filter(o=>o._time>=start&&o._time<cut);
-   let previous=null;for(const o of valid){if(o._time<start)previous=o;else break;}
-   const boundaries=[start,...changes.map(o=>o._time),cut];
-   for(let j=0;j<boundaries.length-1;j++){
-    const from=boundaries[j],to=boundaries[j+1];if(j>0)previous=changes[j-1];if(!previous||to<=from)continue;
-    const inherited=previous._time<start || previous._time<from;
-    const sx=x+1+(from-start)/(end-start)*(step-2),ex=x+1+(to-start)/(end-start)*(step-2);
-    const rect=add('rect',{x:sx,y:barTop,width:Math.max(.3,ex-sx),height:barHeight,fill:previous.on?(inherited?'#075b37':'#168653'):(inherited?'#872333':'#c33f50'),rx:1});
-    const mode=previous.on?'PÅ · Sparläge':'AV · Normaldrift';const msg=stamp(from)+'–'+stamp(to)+' · '+mode+' · '+(inherited?'Ärvt från avläsning ':'Avläst ')+stamp(previous._time)+' · '+v.toFixed(4)+' kr/kWh';
-    rect.style.cursor='pointer';rect.setAttribute('tabindex','0');rect.setAttribute('role','button');rect.setAttribute('aria-label',msg);rect.addEventListener('click',()=>show(rect,msg));rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show(rect,msg);}});
-   }
+  const svg=$('actual-chart');
+  svg.replaceChildren();
+
+  const add=(tag,attrs,text)=>{
+    const e=document.createElementNS(ns,tag);
+    Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));
+    if(text!==undefined)e.textContent=text;
+    svg.append(e);
+    return e;
+  };
+
+  const vals=q.map(x=>Number(x.price)).filter(Number.isFinite);
+  if(!vals.length)return;
+
+  const min=Math.min(0,...vals),max=Math.max(.1,...vals);
+  const left=65,right=975,top=45,bottom=275;
+  const step=(right-left)/q.length;
+  const zero=bottom-(0-min)/(max-min)*(bottom-top);
+  const now=Date.now();
+
+  const valid=observations
+    .map(o=>({...o,_time:new Date(o.at).getTime()}))
+    .filter(o=>Number.isFinite(o._time)&&o._time<=now)
+    .sort((a,b)=>a._time-b._time);
+
+  const stamp=t=>new Date(t).toLocaleTimeString('sv-SE',{
+    hour:'2-digit',minute:'2-digit',second:'2-digit',
+    timeZone:'Europe/Stockholm'
+  });
+
+  for(let k=0;k<=4;k++){
+    const v=min+(max-min)*k/4;
+    const y=bottom-(v-min)/(max-min)*(bottom-top);
+    add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'currentColor','stroke-opacity':'.15'});
+    add('text',{x:left-9,y:y+4,'text-anchor':'end',fill:'currentColor','font-size':13},v.toFixed(1));
   }
-  if(i%Math.max(1,Math.floor(q.length/24))===0)add('text',{x:x+step/2,y:310,'text-anchor':'middle',fill:'currentColor','font-size':13},time(p.start));
- });
+  add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
+
+  const show=(rect,msg)=>{
+    const tip=$('actual-chart-tip');
+    const wrap=$('actual-chart-wrap');
+    tip.textContent=msg;
+    tip.style.display='block';
+    const bounds=wrap.getBoundingClientRect();
+    const bar=rect.getBoundingClientRect();
+    const w=tip.offsetWidth,h=tip.offsetHeight;
+    const center=bar.left-bounds.left+bar.width/2;
+    tip.style.left=Math.max(0,Math.min(center-w/2,bounds.width-w))+'px';
+    const above=bar.top-bounds.top-h-8;
+    tip.style.top=(above>=0?above:bar.bottom-bounds.top+8)+'px';
+  };
+
+  q.forEach((p,i)=>{
+    const start=new Date(p.start).getTime();
+    const end=new Date(p.end).getTime();
+    const cut=Math.min(end,now);
+    const x=left+i*step;
+    const v=Number(p.price);
+    const y=bottom-(v-min)/(max-min)*(bottom-top);
+    const barTop=Math.min(y,zero);
+    const barHeight=Math.max(1,Math.abs(zero-y));
+
+    // Neutral bakgrund. Bara passerad tid får status.
+    add('rect',{
+      x:x+1,y:barTop,width:Math.max(2,step-2),
+      height:barHeight,fill:'#a99caf',rx:2
+    });
+
+    if(cut>start){
+      const changes=valid.filter(o=>o._time>=start&&o._time<cut);
+      let previous=null;
+
+      for(const o of valid){
+        if(o._time<start)previous=o;
+        else break;
+      }
+
+      const boundaries=[start,...changes.map(o=>o._time),cut];
+
+      for(let j=0;j<boundaries.length-1;j++){
+        const from=boundaries[j],to=boundaries[j+1];
+        if(j>0)previous=changes[j-1];
+        if(!previous||to<=from)continue;
+
+        const inherited=previous._time<start||previous._time<from;
+        const sx=x+1+(from-start)/(end-start)*(step-2);
+        const ex=x+1+(to-start)/(end-start)*(step-2);
+
+        const rect=add('rect',{
+          x:sx,y:barTop,width:Math.max(.3,ex-sx),
+          height:barHeight,
+          fill:previous.on
+            ?(inherited?'#075b37':'#168653')
+            :(inherited?'#872333':'#c33f50'),
+          rx:1
+        });
+
+        const mode=previous.on?'PÅ · Sparläge':'AV · Normaldrift';
+        const msg=stamp(from)+'–'+stamp(to)+' · '+mode+' · '+
+          (inherited?'Ärvt från avläsning ':'Avläst ')+
+          stamp(previous._time)+' · '+v.toFixed(4)+' kr/kWh';
+
+        rect.style.cursor='pointer';
+        rect.setAttribute('tabindex','0');
+        rect.setAttribute('role','button');
+        rect.setAttribute('aria-label',msg);
+        rect.addEventListener('click',()=>show(rect,msg));
+        rect.addEventListener('keydown',e=>{
+          if(e.key==='Enter'||e.key===' '){
+            e.preventDefault();
+            show(rect,msg);
+          }
+        });
+      }
+    }
+
+    if(i%Math.max(1,Math.floor(q.length/24))===0){
+      add('text',{
+        x:x+step/2,y:310,'text-anchor':'middle',
+        fill:'currentColor','font-size':13
+      },time(p.start));
+    }
+  });
 }
+
 function setTab(which){
- const plan=which==='plan';
- $('tab-plan').setAttribute('aria-selected',String(plan));
- $('tab-actual').setAttribute('aria-selected',String(!plan));
- $('view-plan').classList.toggle('active',plan);
- $('view-actual').classList.toggle('active',!plan);
- $('view-plan').hidden=!plan;
- $('view-actual').hidden=plan;
+  const plan=which==='plan';
+  $('tab-plan').setAttribute('aria-selected',String(plan));
+  $('tab-actual').setAttribute('aria-selected',String(!plan));
+  $('view-plan').classList.toggle('active',plan);
+  $('view-actual').classList.toggle('active',!plan);
+  $('view-plan').hidden=!plan;
+  $('view-actual').hidden=plan;
 }
+
 $('tab-plan').addEventListener('click',()=>setTab('plan'));
 $('tab-actual').addEventListener('click',()=>setTab('actual'));
 
 async function load(date){
- $('chart').replaceChildren();
- $('actual-chart').replaceChildren();
- $('actual-chart-tip').style.display='none';
- $('chart-tip').classList.remove('visible');
- $('info').textContent='Laddar…';
- $('actual-state').textContent='Ingen data';
- $('actual-time').textContent='–';
- $('actual-total').textContent='0';
- $('actual-icon').textContent='?';
- $('actual-title').textContent='Väntar på status';
- $('actual-detail').textContent='Ingen faktisk status har rapporterats för valt datum.';
- $('lowest').textContent='–';$('highest').textContent='–';
- $('average').textContent='–';$('plan-detail').textContent='Läser in dagens plan…';
+  $('chart').replaceChildren();
+  $('actual-chart').replaceChildren();
+  $('actual-chart-tip').style.display='none';
+  $('chart-tip').classList.remove('visible');
+  $('info').textContent='Laddar…';
 
- try{
-  if(!/^\d{4}-\d{2}-\d{2}$/.test(date))
-   throw Error('Välj ett giltigt datum');
+  $('actual-state').textContent='Ingen data';
+  $('actual-state').classList.remove('on','off');
+  $('actual-state-symbol').classList.remove('on','off');
+  $('actual-time').textContent='–';
+  $('actual-total').textContent='0';
+  $('actual-icon').textContent='?';
+  $('actual-title').textContent='Väntar på status';
+  $('actual-detail').textContent='Ingen faktisk status har rapporterats för valt datum.';
 
-  let r=await fetch(date+'.json',{cache:'no-store'});
-  if(!r.ok)throw Error('Ingen sparad data för datumet');
+  $('lowest').textContent='–';
+  $('highest').textContent='–';
+  $('average').textContent='–';
+  $('plan-detail').textContent='Läser in dagens plan…';
 
-  let d=await r.json(),q=d.quarters;
-  if(!Array.isArray(q)||!q.length)
-   throw Error('Prisdata saknas');
+  try{
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(date))
+      throw Error('Välj ett giltigt datum');
 
-  const prices=q.map(x=>Number(x.price)).filter(Number.isFinite);
-  const low=Math.min(...prices),high=Math.max(...prices);
-  const planned=q.filter(x=>x.planned).length;
-  $('lowest').textContent=price(low);
-  $('highest').textContent=price(high);
-  $('average').textContent=price(prices.reduce((a,b)=>a+b,0)/prices.length);
-  $('plan-detail').textContent=planned+' av '+q.length+' kvartar planerade · '+Math.round(planned*15/60*10)/10+' timmar sparläge totalt enligt dagens plan.';
+    let r=await fetch(date+'.json',{cache:'no-store'});
+    if(!r.ok)throw Error('Ingen sparad data för datumet');
 
-  let max=Math.max(0.1,...prices);
-  let min=Math.min(0,...prices);
-  let lo=50,hi=275,left=65,right=975;
-  let zero=hi-(0-min)/(max-min)*(hi-lo);
-  let step=(right-left)/q.length;
+    let d=await r.json(),q=d.quarters;
+    if(!Array.isArray(q)||!q.length)
+      throw Error('Prisdata saknas');
 
-  // Prisdiagram – planerade driftlägen behålls från JSON-datan.
-  for(let k=0;k<=4;k++){
-   let v=min+(max-min)*k/4;
-   let y=hi-(v-min)/(max-min)*(hi-lo);
-   add('line',{x1:left,y1:y,x2:right,y2:y,stroke:'currentColor','stroke-opacity':'.15'});
-   add('text',{x:left-8,y:y+4,'text-anchor':'end',fill:'currentColor','font-size':13},v.toFixed(1));
+    const prices=q.map(x=>Number(x.price)).filter(Number.isFinite);
+    const low=Math.min(...prices),high=Math.max(...prices);
+    const planned=q.filter(x=>x.planned).length;
+
+    $('lowest').textContent=price(low);
+    $('highest').textContent=price(high);
+    $('average').textContent=price(prices.reduce((a,b)=>a+b,0)/prices.length);
+    $('plan-detail').textContent=planned+' av '+q.length+
+      ' kvartar planerade · '+Math.round(planned*15/60*10)/10+
+      ' timmar sparläge totalt enligt dagens plan.';
+
+    let max=Math.max(.1,...prices);
+    let min=Math.min(0,...prices);
+    let lo=50,hi=275,left=65,right=975;
+    let zero=hi-(0-min)/(max-min)*(hi-lo);
+    let step=(right-left)/q.length;
+
+    // Prisdiagram: planerade driftlägen.
+    for(let k=0;k<=4;k++){
+      let v=min+(max-min)*k/4;
+      let y=hi-(v-min)/(max-min)*(hi-lo);
+      add('line',{
+        x1:left,y1:y,x2:right,y2:y,
+        stroke:'currentColor','stroke-opacity':'.15'
+      });
+      add('text',{
+        x:left-8,y:y+4,'text-anchor':'end',
+        fill:'currentColor','font-size':13
+      },v.toFixed(1));
+    }
+    add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
+
+    q.forEach((p,i)=>{
+      let x=left+i*step;
+      let y=hi-(p.price-min)/(max-min)*(hi-lo);
+      let rect=add('rect',{
+        x:x+1,y:Math.min(y,zero),
+        width:Math.max(2,step-2),
+        height:Math.max(1,Math.abs(zero-y)),
+        fill:p.planned?'#e69a35':'#4e88b6',
+        rx:2
+      });
+
+      rect.style.cursor='pointer';
+      rect.setAttribute('tabindex','0');
+      rect.setAttribute('role','button');
+      rect.setAttribute('aria-label',
+        time(p.start)+', '+p.price.toFixed(4)+' kr/kWh');
+
+      function showPrice(){
+        const tip=$('chart-tip'),wrap=$('chart-wrap');
+        tip.replaceChildren();
+
+        const line1=document.createElement('strong');
+        line1.textContent=time(p.start)+'–'+time(p.end);
+        const line2=document.createElement('div');
+        line2.textContent='Spotpris: '+p.price.toFixed(4)+' kr/kWh';
+        const line3=document.createElement('div');
+        line3.textContent=p.planned?'Planerat sparläge':'Planerad normaldrift';
+
+        tip.append(line1,line2,line3);
+        tip.classList.add('visible');
+
+        const bounds=wrap.getBoundingClientRect();
+        const bar=rect.getBoundingClientRect();
+        const width=tip.offsetWidth,height=tip.offsetHeight;
+        const center=bar.left-bounds.left+bar.width/2;
+        tip.style.left=Math.max(0,Math.min(center-width/2,bounds.width-width))+'px';
+        const above=bar.top-bounds.top-height-9;
+        tip.style.top=(above>=0?above:bar.bottom-bounds.top+9)+'px';
+      }
+
+      rect.addEventListener('click',showPrice);
+      rect.addEventListener('keydown',e=>{
+        if(e.key==='Enter'||e.key===' '){
+          e.preventDefault();
+          showPrice();
+        }
+      });
+
+      if(i%Math.max(1,Math.floor(q.length/24))===0){
+        add('text',{
+          x,y:308,'text-anchor':'middle',
+          fill:'currentColor','font-size':13
+        },time(p.start));
+      }
+    });
+
+    // Faktiska statusavläsningar.
+    let observations=d.observations||[];
+    observations=[...observations].sort(
+      (a,b)=>new Date(a.at)-new Date(b.at)
+    );
+
+    drawActualChart(q,observations);
+    $('actual-total').textContent=String(observations.length);
+
+    if(observations.length){
+      const latest=observations[observations.length-1];
+
+      // Lägesstyrda färger: grön för PÅ, röd för AV.
+      $('actual-state').textContent=
+        latest.on?'PÅ · Sparläge':'AV · Normaldrift';
+
+      $('actual-state').classList.toggle('on',!!latest.on);
+      $('actual-state').classList.toggle('off',!latest.on);
+
+      $('actual-state-symbol').classList.toggle('on',!!latest.on);
+      $('actual-state-symbol').classList.toggle('off',!latest.on);
+
+      $('actual-time').textContent=time(latest.at);
+      $('actual-icon').textContent=latest.on?'✓':'Ⅱ';
+      $('actual-title').textContent=latest.on
+        ?'Sparläge senast rapporterat'
+        :'Normaldrift senast rapporterad';
+
+      $('actual-detail').textContent=
+        'Plejd rapporterade relä '+
+        (latest.on?'PÅ':'AV')+
+        ' vid '+time(latest.at)+'.';
+    }
+
+    $('info').textContent=
+      d.date+' · '+q.length+' kvartar · '+
+      observations.length+' faktiska avläsningar · uppdaterad '+
+      new Date(d.updated).toLocaleTimeString('sv-SE',{
+        hour:'2-digit',minute:'2-digit',
+        timeZone:'Europe/Stockholm'
+      });
+
+  }catch(e){
+    $('info').textContent=e.message;
+    $('plan-detail').textContent='Ingen planeringsdata kunde läsas in.';
   }
-  add('text',{x:5,y:20,fill:'currentColor','font-size':13},'kr/kWh');
-
-  q.forEach((p,i)=>{
-   let x=left+i*step;
-   let y=hi-(p.price-min)/(max-min)*(hi-lo);
-   let rect=add('rect',{
-    x:x+1,y:Math.min(y,zero),width:Math.max(2,step-2),
-    height:Math.max(1,Math.abs(zero-y)),
-    fill:p.planned?'#e69a35':'#4e88b6',rx:2
-   });
-   rect.style.cursor='pointer';
-   rect.setAttribute('tabindex','0');
-   rect.setAttribute('role','button');
-   rect.setAttribute('aria-label',time(p.start)+', '+p.price.toFixed(4)+' kr/kWh');
-   function showPrice(){
-    const tip=$('chart-tip'),wrap=$('chart-wrap');
-    tip.replaceChildren();
-    const line1=document.createElement('strong');
-    line1.textContent=time(p.start)+'–'+time(p.end);
-    const line2=document.createElement('div');
-    line2.textContent='Spotpris: '+p.price.toFixed(4)+' kr/kWh';
-    const line3=document.createElement('div');
-    line3.textContent=p.planned?'Planerat sparläge':'Planerad normaldrift';
-    tip.append(line1,line2,line3);
-    tip.classList.add('visible');
-    const bounds=wrap.getBoundingClientRect();
-    const bar=rect.getBoundingClientRect();
-    const width=tip.offsetWidth,height=tip.offsetHeight;
-    const center=bar.left-bounds.left+bar.width/2;
-    tip.style.left=Math.max(0,Math.min(center-width/2,bounds.width-width))+'px';
-    const above=bar.top-bounds.top-height-9;
-    tip.style.top=(above>=0?above:bar.bottom-bounds.top+9)+'px';
-   }
-   rect.addEventListener('click',showPrice);
-   rect.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPrice();}});
-   if(i%Math.max(1,Math.floor(q.length/24))===0){
-    add('text',{x,y:308,'text-anchor':'middle',fill:'currentColor','font-size':13},time(p.start));
-   }
-  });
-
-  // Faktiska statusavläsningar – sorteras men antas inte gälla mellan avläsningar.
-  let observations=d.observations||[];
-  observations=[...observations].sort((a,b)=>new Date(a.at)-new Date(b.at));
-  drawActualChart(q,observations);
-  $('actual-total').textContent=String(observations.length);
-
-
-  if(observations.length){
-   const latest=observations[observations.length-1];
-   $('actual-state').textContent=latest.on?'PÅ · Sparläge':'AV · Normaldrift';
-   $('actual-time').textContent=time(latest.at);
-   $('actual-icon').textContent=latest.on?'✓':'Ⅱ';
-   $('actual-title').textContent=latest.on?'Sparläge senast rapporterat':'Normaldrift senast rapporterad';
-   $('actual-detail').textContent='Plejd rapporterade relä '+(latest.on?'PÅ':'AV')+' vid '+time(latest.at)+'.';
-  }else{
-  }
-
-  $('info').textContent=d.date+' · '+q.length+' kvartar · '+observations.length+' faktiska avläsningar · uppdaterad '+new Date(d.updated).toLocaleTimeString('sv-SE',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Stockholm'});
- }catch(e){
-  $('info').textContent=e.message;
-  $('plan-detail').textContent='Ingen planeringsdata kunde läsas in.';
- }
 }
 
 $('load').addEventListener('click',()=>load($('date').value));
+
 fetch('latest.json',{cache:'no-store'})
-.then(r=>{if(!r.ok)throw Error('latest.json saknas');return r.json();})
-.then(d=>{$('date').value=d.date;load(d.date);})
-.catch(()=>{$('info').textContent='Ingen publicerad data ännu.';});
+  .then(r=>{
+    if(!r.ok)throw Error('latest.json saknas');
+    return r.json();
+  })
+  .then(d=>{
+    $('date').value=d.date;
+    load(d.date);
+  })
+  .catch(()=>{
+    $('info').textContent='Ingen publicerad data ännu.';
+  });
 })();
 </script>
 </body>
